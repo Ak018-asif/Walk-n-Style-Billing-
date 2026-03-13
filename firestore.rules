@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: products
+    // Fields: name, brand, barcode, productCode, description, mrp, retailPrice, baseStock, sizes, colors, category, createdAt
+    //
+    // Collection: invoices
+    // Fields: invoiceNumber, customerName, customerPhone, items, subtotal, gstTotal, grandTotal, createdAt
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "asifauthentic1234@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Product Validation
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.brand is string && data.brand.size() > 0 &&
+             data.barcode is string &&
+             data.productCode is string &&
+             data.mrp is number && data.mrp >= 0 &&
+             data.retailPrice is number && data.retailPrice >= 0 &&
+             data.baseStock is number &&
+             data.sizes is list &&
+             data.colors is list;
+    }
+
+    // Invoice Validation
+    function isValidInvoice(data) {
+      return data.invoiceNumber is string &&
+             data.items is list &&
+             data.grandTotal is number && data.grandTotal >= 0;
+    }
+
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidInvoice(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

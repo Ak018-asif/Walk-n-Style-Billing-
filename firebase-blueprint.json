@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A shoe product in the inventory",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Product name" },
+        "brand": { "type": "string", "description": "Brand name" },
+        "barcode": { "type": "string", "description": "Barcode or EAN" },
+        "productCode": { "type": "string", "description": "SKU or product code" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "mrp": { "type": "number", "description": "Maximum Retail Price" },
+        "retailPrice": { "type": "number", "description": "Selling retail price" },
+        "baseStock": { "type": "number", "description": "Initial stock level" },
+        "sizes": { "type": "array", "items": { "type": "string" }, "description": "Available sizes" },
+        "colors": { "type": "array", "items": { "type": "string" }, "description": "Available colors" },
+        "category": { "type": "string", "description": "Product category" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name", "brand", "barcode", "productCode", "mrp", "retailPrice"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "A GST invoice for a sale",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "description": "Unique invoice number" },
+        "customerName": { "type": "string", "description": "Customer name" },
+        "customerPhone": { "type": "string", "description": "Customer phone number" },
+        "items": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "qty": { "type": "number" },
+              "price": { "type": "number" },
+              "gstRate": { "type": "number" },
+              "gstAmount": { "type": "number" },
+              "total": { "type": "number" }
+            }
+          }
+        },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "items", "grandTotal"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of shoe products"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Collection of sales invoices"
+    }
+  }
+}
